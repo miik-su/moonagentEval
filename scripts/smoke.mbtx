@@ -1,0 +1,39 @@
+----
+import {
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/env",
+}
+----
+
+async fn cli(args : Array[String], expected : Int) -> String {
+  let program = @env.get_env_var("MOON").unwrap_or("moon")
+  let result = @process.run(program, ["run", "--target", "wasm", "cli", "--"] + args,
+    accepted_exit_code=_ => true, stdout=Collect, stderr=Collect)
+  if result.exit_code != expected {
+    fail("expected exit \{expected}, got \{result.exit_code}: \{result.stdout_text()} \{result.stderr_text()}")
+  }
+  result.stdout_text()
+}
+
+async fn main {
+  let root = @fs.tmpdir(prefix="moonagent-eval-smoke-")
+  // Keep fixtures and artifacts for inspection. The system temp directory owns cleanup.
+  for name in ["cases.jsonl", "recordings.json", "regressed.json"] {
+    @fs.write_text(root + "/" + name, @fs.read_text("examples/demo/" + name))
+  }
+  let common = ["--root", root, "--dataset", "cases.jsonl", "--recordings", "recordings.json"]
+  let report = cli(["run"] + common + ["--save-baseline", "good.json"], 0)
+  guard @json.parse(report) is { "metrics": { "passed": 3, .. }, .. } else { fail("unexpected good report") }
+  cli(["run", "--root", root, "--dataset", "cases.jsonl", "--recordings", "regressed.json", "--save-baseline", "bad.json", "--format", "junit"], 1) |> ignore
+  let diff = cli(["compare", "--root", root, "--baseline", "good.json", "--current", "bad.json"], 1)
+  guard @json.parse(diff) is { "regressed": Array(regressed), .. } && regressed.length() == 3 else { fail("regression not detected") }
+  cli(["run"] + common + ["--output", "report.json"], 0) |> ignore
+  let first = @fs.read_text(root + "/report.json")
+  cli(["run"] + common + ["--output", "report.json"], 2) |> ignore
+  assert_eq(@fs.read_text(root + "/report.json"), first)
+  cli(["validate", "--root", root, "--dataset", "../cases.jsonl"], 2) |> ignore
+  cli(["report", "--root", root, "--baseline", "good.json", "--format", "junit"], 0) |> ignore
+  println("CLI smoke passed: successful run, regression, exit codes 0/1/2, traversal rejection, overwrite protection. Artifacts: \{root}")
+}
