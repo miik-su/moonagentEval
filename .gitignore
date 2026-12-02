@@ -2,3 +2,4 @@ _build/
 .mooncakes/
 reports/
 *.tmp
+examples/demo/local-*

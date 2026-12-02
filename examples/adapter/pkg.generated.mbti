@@ -1,0 +1,13 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "miik-su/moonagent_eval/examples/adapter"
+
+// Values
+
+// Errors
+
+// Types and methods
+type RememberAgent
+
+// Type aliases
+
+// Traits

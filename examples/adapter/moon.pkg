@@ -1,0 +1,5 @@
+import {
+  "miik-su/moonagent_eval" @eval,
+}
+
+pkgtype(kind: "executable")

@@ -1,0 +1,3 @@
+{"id":"weather","input":"北京天气？","expected_output":"北京晴天","expected_tool_calls":[{"name":"get_weather","arguments":{"city":"Beijing"}}],"allowed_tools":["get_weather"]}
+{"id":"multi-turn","input":"remember Alice","turns":["what did I say?"],"expected_output":"Alice","assertions":[{"type":"contains","value":"Alice"}]}
+{"id":"typed-json","input":"compute","expected_output":{"count":2,"ready":true},"assertions":[{"type":"field","path":["ready"],"value":true}]}

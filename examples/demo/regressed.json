@@ -1,0 +1,5 @@
+{
+  "weather": [{"reply":{"output":"北京晴天","calls":[{"name":"get_weather","arguments":{"city":"Shanghai"},"result":null,"failed":false}],"state":null,"elapsed_ms":12,"tokens":null}}],
+  "multi-turn": [{"reply":{"output":"remembered","calls":[],"state":null,"elapsed_ms":1,"tokens":null}},{"reply":{"output":"forgot","calls":[],"state":null,"elapsed_ms":2,"tokens":null}}],
+  "typed-json": [{"timeout":true}]
+}

@@ -82,8 +82,14 @@ pub fn parse_recordings(
       }
       match f {
         { "reply": value, .. } => {
-          let reply : Observation = @json.from_json(value) catch {
-            _ => raise Invalid("invalid recorded observation for \{id}")
+          let fields = object(value).copy()
+          keys(fields, ["output", "calls", "state", "elapsed_ms", "tokens"])
+          // Derived optional record fields use omission for None; accept JSON null too.
+          if fields.get("tokens") is Some(Null) {
+            fields.remove("tokens") |> ignore
+          }
+          let reply : Observation = @json.from_json(Json::object(fields)) catch {
+            e => raise Invalid("invalid recorded observation for \{id}: \{e}")
           }
           script.push(Reply(reply))
         }
