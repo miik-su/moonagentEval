@@ -23,6 +23,8 @@ pub fn parse_rule(@json.Json, depth? : Int32) -> Rule raise EvalError
 
 pub fn redact(@json.Json) -> @json.Json
 
+pub fn[A : AgentAdapter] run(Dataset, (EvalCase) -> A raise, limits? : Limits, repeat? : Int32, scorer? : (EvalCase, Observation) -> Array[Check] raise) -> Array[CaseResult] raise EvalError
+
 pub fn validate_trace(Array[TraceEvent], max_events? : Int32) -> Unit raise EvalError
 
 // Errors
@@ -34,6 +36,17 @@ pub suberror EvalError {
 }
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct CaseResult {
+  case_id : String
+  repetition : Int32
+  status : Status
+  checks : Array[Check]
+  trace : Array[TraceEvent]
+  observations : Array[Observation]
+  elapsed_ms : Int32
+}
+
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Check {
   category : String
