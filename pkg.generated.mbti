@@ -1,11 +1,106 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "miik-su/moonagent_eval"
 
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
 // Values
 
 // Errors
+#derive(@debug.Debug)
+pub suberror EvalError {
+  Invalid(String)
+  AdapterFailure(String)
+  AdapterTimeout
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Check {
+  category : String
+  message : String
+  passed : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct EvalCase {
+  id : String
+  input : @json.Json
+  turns : Array[@json.Json]
+  rules : Array[Rule]
+  expected_calls : Array[ExpectedCall]
+  mode : MatchMode
+  allowed_tools : Array[String]?
+  skip : Bool
+}
+pub fn EvalCase::new(String, @json.Json, @json.Json) -> Self raise EvalError
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ExpectedCall {
+  name : String
+  arguments : @json.Json
+  optional : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Limits {
+  max_input : Int32
+  max_output : Int32
+  max_steps : Int32
+  max_trace : Int32
+  timeout_ms : Int32
+}
+pub fn Limits::default() -> Self
+pub fn Limits::validate(Self) -> Unit raise EvalError
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum MatchMode {
+  Strict
+  Subsequence
+  Unordered
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Observation {
+  output : @json.Json
+  calls : Array[ToolCall]
+  state : @json.Json
+  elapsed_ms : Int32
+  tokens : Int32?
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Rule {
+  Equals(@json.Json)
+  Contains(String)
+  Range(Double, Double)
+  Field(Array[String], @json.Json)
+  All(Array[Rule])
+  Any(Array[Rule])
+  Not(Rule)
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Status {
+  Pending
+  Running
+  Passed
+  Failed
+  ExecutionError
+  Timeout
+  Skipped
+}
+pub fn Status::can_transition(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ToolCall {
+  name : String
+  arguments : @json.Json
+  result : @json.Json
+  failed : Bool
+}
 
 // Type aliases
 
