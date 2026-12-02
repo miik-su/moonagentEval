@@ -7,6 +7,9 @@ import {
 }
 
 // Values
+pub fn parse_jsonl(String, id? : String, version? : String) -> Dataset raise EvalError
+
+pub fn parse_rule(@json.Json, depth? : Int32) -> Rule raise EvalError
 
 // Errors
 #derive(@debug.Debug)
@@ -22,6 +25,13 @@ pub(all) struct Check {
   category : String
   message : String
   passed : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Dataset {
+  id : String
+  version : String
+  cases : Array[EvalCase]
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
