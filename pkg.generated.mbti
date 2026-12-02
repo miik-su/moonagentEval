@@ -9,6 +9,8 @@ import {
 // Values
 pub fn check_assertions(Array[Rule], @json.Json) -> Array[Check]
 
+pub fn check_tools(Array[ExpectedCall], Array[ToolCall], MatchMode) -> Array[Check]
+
 pub fn parse_jsonl(String, id? : String, version? : String) -> Dataset raise EvalError
 
 pub fn parse_rule(@json.Json, depth? : Int32) -> Rule raise EvalError
