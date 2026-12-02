@@ -23,6 +23,12 @@ pub fn encode_baseline(Baseline) -> String
 
 pub fn encode_trace(Array[TraceEvent]) -> String raise EvalError
 
+pub fn json_report(Array[CaseResult]) -> String
+
+pub fn junit_report(Array[CaseResult]) -> String
+
+pub fn markdown_report(Array[CaseResult]) -> String
+
 pub fn parse_jsonl(String, id? : String, version? : String) -> Dataset raise EvalError
 
 pub fn parse_recordings(String) -> Map[String, Array[MockStep]] raise EvalError
