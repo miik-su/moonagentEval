@@ -1,0 +1,11 @@
+import {
+  "miik-su/moonagent_eval" @eval,
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/buffer",
+}
+
+pkgtype(kind: "executable")

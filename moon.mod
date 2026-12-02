@@ -9,4 +9,3 @@ repository = "https://github.com/miik-su/moonagentEval"
 license = "Apache-2.0"
 
 description = "Deterministic MoonBit agent trajectory evaluation and regression testing"
-
