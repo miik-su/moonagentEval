@@ -25,6 +25,8 @@ pub fn redact(@json.Json) -> @json.Json
 
 pub fn[A : AgentAdapter] run(Dataset, (EvalCase) -> A raise, limits? : Limits, repeat? : Int32, scorer? : (EvalCase, Observation) -> Array[Check] raise) -> Array[CaseResult] raise EvalError
 
+pub fn summarize(Array[CaseResult]) -> Metrics
+
 pub fn validate_trace(Array[TraceEvent], max_events? : Int32) -> Unit raise EvalError
 
 // Errors
@@ -99,6 +101,24 @@ pub(all) enum MatchMode {
   Unordered
 }
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Metrics {
+  total : Int32
+  passed : Int32
+  failed : Int32
+  errors : Int32
+  timeouts : Int32
+  skipped : Int32
+  success : Ratio
+  tool_accuracy : Ratio
+  argument_accuracy : Ratio
+  compliance : Ratio
+  consistency : Ratio
+  average_latency_ms : Double?
+  p95_latency_ms : Int32?
+  tokens : Int64?
+}
+
 pub struct MockAgent {
   steps : Array[MockStep]
   mut cursor : Int32
@@ -129,6 +149,13 @@ pub(all) struct Observation {
   state : @json.Json
   elapsed_ms : Int32
   tokens : Int32?
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Ratio {
+  correct : Int32
+  total : Int32
+  value : Double?
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
