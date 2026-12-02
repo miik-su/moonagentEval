@@ -1,9 +1,25 @@
 ///|
 /// Evaluation is type-sensitive: numeric 1 does not equal the string "1".
 pub fn Rule::evaluate(self : Rule, value : Json, depth~ : Int32 = 0) -> Bool {
-  if depth > 16 {
+  valid_rule(self, depth) && self.evaluate_rule(value)
+}
+
+///|
+fn valid_rule(rule : Rule, depth : Int32) -> Bool {
+  if depth > 16 || depth < 0 {
     return false
   }
+  match rule {
+    All(rules) | Any(rules) =>
+      !rules.is_empty() && rules.iter().all(r => valid_rule(r, depth + 1))
+    Not(rule) => valid_rule(rule, depth + 1)
+    Range(lo, hi) => lo <= hi
+    _ => true
+  }
+}
+
+///|
+fn Rule::evaluate_rule(self : Rule, value : Json) -> Bool {
   match self {
     Equals(expected) => value == expected
     Contains(part) =>
@@ -27,10 +43,9 @@ pub fn Rule::evaluate(self : Rule, value : Json, depth~ : Int32 = 0) -> Bool {
       cursor == expected
     }
     All(rules) =>
-      !rules.is_empty() &&
-      rules.iter().all(r => r.evaluate(value, depth=depth + 1))
-    Any(rules) => rules.iter().any(r => r.evaluate(value, depth=depth + 1))
-    Not(rule) => !rule.evaluate(value, depth=depth + 1)
+      !rules.is_empty() && rules.iter().all(r => r.evaluate_rule(value))
+    Any(rules) => rules.iter().any(r => r.evaluate_rule(value))
+    Not(rule) => !rule.evaluate_rule(value)
   }
 }
 

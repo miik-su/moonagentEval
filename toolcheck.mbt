@@ -86,15 +86,18 @@ pub fn check_tools(
       checks.push({
         category: "tool",
         message: "expected call \{i + 1}: \{e.name}",
-        passed: chosen is Some(_),
+        passed: match chosen {
+          Some(j) => call_matches(e, actual[j])
+          None => false
+        },
       })
       let args = match chosen {
         Some(j) => {
           used[j] = true
           checks.push({
             category: "constraint",
-            message: "tool \{e.name} completed",
-            passed: !actual[j].failed,
+            message: "tool \{e.name} exact arguments and completion",
+            passed: call_matches(e, actual[j]),
           })
           Some(actual[j].arguments)
         }

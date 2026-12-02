@@ -69,6 +69,7 @@ fn[A : AgentAdapter] run_case(
   let history : Array[Json] = []
   let calls : Array[ToolCall] = []
   let mut elapsed = 0
+  let mut output_size = 0
   let mut status = Running
   try {
     let inputs = [c.input] + c.turns
@@ -91,9 +92,11 @@ fn[A : AgentAdapter] run_case(
       elapsed += reply.elapsed_ms
       enforce(
         checks,
-        @json.to_json(reply).stringify().length() <= limits.max_output,
+        @json.to_json(reply).stringify().length() <=
+        limits.max_output - output_size,
         "output budget",
       )
+      output_size += @json.to_json(reply).stringify().length()
       enforce(
         checks,
         calls.length() + reply.calls.length() + inputs.length() <=
@@ -182,8 +185,9 @@ pub fn[A : AgentAdapter] run(
   if repeat <= 0 ||
     repeat > 100 ||
     dataset.cases.is_empty() ||
-    dataset.cases.length() > 10000 {
-    raise Invalid("repeat must be 1..100 and dataset must have 1..10000 cases")
+    dataset.cases.length() > 10000 ||
+    dataset.cases.length() * repeat > 10000 {
+    raise Invalid("repeat must be 1..100 with at most 10000 total evaluations")
   }
   let seen : Map[String, Bool] = Map([])
   for c in dataset.cases {

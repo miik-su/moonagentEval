@@ -117,8 +117,15 @@ pub fn Limits::validate(self : Limits) -> Unit raise EvalError {
     self.max_output <= 0 ||
     self.max_steps <= 0 ||
     self.max_trace < 2 ||
-    self.timeout_ms <= 0 {
-    raise Invalid("limits must be positive; max_trace must be at least 2")
+    self.timeout_ms <= 0 ||
+    self.max_input > 8388608 ||
+    self.max_output > 8388608 ||
+    self.max_steps > 1024 ||
+    self.max_trace > 1024 ||
+    self.timeout_ms > 86400000 {
+    raise Invalid(
+      "limits outside bounds: input/output 1..8388608, steps 1..1024, trace 2..1024, timeout 1..86400000",
+    )
   }
 }
 
