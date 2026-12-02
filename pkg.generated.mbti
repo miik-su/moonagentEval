@@ -7,11 +7,19 @@ import {
 }
 
 // Values
+pub fn baseline(Dataset, Array[CaseResult], limits? : Limits) -> Baseline
+
 pub fn check_assertions(Array[Rule], @json.Json) -> Array[Check]
 
 pub fn check_tools(Array[ExpectedCall], Array[ToolCall], MatchMode) -> Array[Check]
 
+pub fn compare(Baseline, Baseline) -> Regression raise EvalError
+
+pub fn decode_baseline(String) -> Baseline raise EvalError
+
 pub fn decode_trace(String) -> Array[TraceEvent] raise EvalError
+
+pub fn encode_baseline(Baseline) -> String
 
 pub fn encode_trace(Array[TraceEvent]) -> String raise EvalError
 
@@ -38,6 +46,15 @@ pub suberror EvalError {
 }
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Baseline {
+  schema : Int32
+  dataset_id : String
+  dataset_version : String
+  definition : @json.Json
+  results : Array[CaseResult]
+}
+
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CaseResult {
   case_id : String
@@ -156,6 +173,17 @@ pub(all) struct Ratio {
   correct : Int32
   total : Int32
   value : Double?
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Regression {
+  regressed : Array[String]
+  recovered : Array[String]
+  new_failures : Array[String]
+  added : Array[String]
+  removed : Array[String]
+  success_delta : Double
+  tool_accuracy_delta : Double?
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
