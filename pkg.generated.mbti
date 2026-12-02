@@ -11,9 +11,17 @@ pub fn check_assertions(Array[Rule], @json.Json) -> Array[Check]
 
 pub fn check_tools(Array[ExpectedCall], Array[ToolCall], MatchMode) -> Array[Check]
 
+pub fn decode_trace(String) -> Array[TraceEvent] raise EvalError
+
+pub fn encode_trace(Array[TraceEvent]) -> String raise EvalError
+
 pub fn parse_jsonl(String, id? : String, version? : String) -> Dataset raise EvalError
 
 pub fn parse_rule(@json.Json, depth? : Int32) -> Rule raise EvalError
+
+pub fn redact(@json.Json) -> @json.Json
+
+pub fn validate_trace(Array[TraceEvent], max_events? : Int32) -> Unit raise EvalError
 
 // Errors
 #derive(@debug.Debug)
@@ -115,6 +123,14 @@ pub(all) struct ToolCall {
   arguments : @json.Json
   result : @json.Json
   failed : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct TraceEvent {
+  sequence : Int32
+  time_ms : Int32
+  kind : String
+  payload : @json.Json
 }
 
 // Type aliases
