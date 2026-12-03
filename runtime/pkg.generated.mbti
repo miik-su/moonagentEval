@@ -3,6 +3,7 @@ package "miik-su/moonagent_eval/runtime"
 
 import {
   "miik-su/moonagent_eval",
+  "moonbitlang/core/async/http",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
@@ -12,11 +13,19 @@ pub fn decode_completion(@json.Json, elapsed_ms? : Int32) -> @moonagent_eval.Obs
 
 pub fn decode_verdict(String) -> @moonagent_eval.PluginScore raise
 
+pub async fn distribute(String, String, Array[WorkerEndpoint], id? : String, version? : String, limits? : @moonagent_eval.Limits, repeat? : Int32, concurrency? : Int32, timeout_ms? : Int32) -> DistributedResult
+
+pub async fn handle_worker(@http.RequestHeader, @http.ServerConnection, String, async (@moonagent_eval.Dataset, @moonagent_eval.Limits, Int32) -> Array[@moonagent_eval.CaseResult]) -> Unit
+
 pub async fn judge(ChatAgent, Rubric, @moonagent_eval.EvalCase, @moonagent_eval.CaseResult) -> JudgeEvidence
 
 pub async fn post_json_bounded(String, @json.Json, bearer? : String, timeout_ms? : Int32, max_bytes? : Int32, allow_loopback? : Bool) -> @json.Json
 
 pub async fn[A : AsyncAgent] run_async(@moonagent_eval.Dataset, (@moonagent_eval.EvalCase) -> A raise, limits? : @moonagent_eval.Limits, repeat? : Int32, concurrency? : Int32, scorer? : (@moonagent_eval.EvalCase, @moonagent_eval.Observation) -> Array[@moonagent_eval.Check] raise) -> Array[@moonagent_eval.CaseResult]
+
+pub async fn serve_worker(String, String, async (@moonagent_eval.Dataset, @moonagent_eval.Limits, Int32) -> Array[@moonagent_eval.CaseResult]) -> Unit
+
+pub fn shard_dataset(ShardRequest) -> @moonagent_eval.Dataset raise
 
 pub fn validate_endpoint(String, allow_loopback? : Bool) -> Unit raise @moonagent_eval.EvalError
 
@@ -35,6 +44,13 @@ pub struct ChatAgent {
 pub fn ChatAgent::new(String, String, key? : String, system? : String, tools? : Array[@json.Json], timeout_ms? : Int32, allow_loopback? : Bool) -> Self raise @moonagent_eval.EvalError
 pub fn ChatAgent::request(Self, @json.Json, Array[@json.Json]) -> @json.Json
 pub impl AsyncAgent for ChatAgent
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct DistributedResult {
+  results : Array[@moonagent_eval.CaseResult]
+  shards : Array[ShardEvidence]
+  wall_ms : Int32
+}
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JudgeEvidence {
@@ -56,6 +72,43 @@ pub(all) struct Rubric {
   version : String
   criteria : String
 }
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ShardEvidence {
+  worker : String
+  shard : Int32
+  succeeded : Bool
+  elapsed_ms : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ShardRequest {
+  schema : Int32
+  run_id : String
+  shard_id : Int32
+  dataset_jsonl : String
+  dataset_id : String
+  dataset_version : String
+  case_ids : Array[String]
+  limits : @moonagent_eval.Limits
+  repeat : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ShardResponse {
+  schema : Int32
+  run_id : String
+  shard_id : Int32
+  results : Array[@moonagent_eval.CaseResult]
+}
+
+pub struct WorkerEndpoint {
+  name : String
+  url : String
+  token : String
+  loopback : Bool
+}
+pub fn WorkerEndpoint::new(String, String, String, allow_loopback? : Bool) -> Self raise @moonagent_eval.EvalError
 
 // Type aliases
 
