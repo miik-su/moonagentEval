@@ -35,6 +35,8 @@ pub fn parse_recordings(String) -> Map[String, Array[MockStep]] raise EvalError
 
 pub fn parse_rule(@json.Json, depth? : Int32) -> Rule raise EvalError
 
+pub fn parse_scorers(String) -> ScoringRegistry raise
+
 pub fn redact(@json.Json) -> @json.Json
 
 pub fn[A : AgentAdapter] run(Dataset, (EvalCase) -> A raise, limits? : Limits, repeat? : Int32, scorer? : (EvalCase, Observation) -> Array[Check] raise) -> Array[CaseResult] raise EvalError
@@ -176,6 +178,12 @@ pub(all) struct Observation {
 }
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct PluginScore {
+  score : Double
+  reason : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Ratio {
   correct : Int32
   total : Int32
@@ -204,6 +212,48 @@ pub(all) enum Rule {
   Not(Rule)
 }
 pub fn Rule::evaluate(Self, @json.Json, depth? : Int32) -> Bool
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ScoreEvidence {
+  plugin : String
+  version : String
+  kind : ScoreKind
+  weight : Double
+  score : Double
+  reason : String
+  error : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum ScoreKind {
+  Deterministic
+  Subjective
+}
+
+pub struct Scorer {
+  name : String
+  version : String
+  kind : ScoreKind
+  weight : Double
+  evaluate : (EvalCase, CaseResult) -> PluginScore raise
+}
+pub fn Scorer::new(String, String, (EvalCase, CaseResult) -> PluginScore raise, kind? : ScoreKind, weight? : Double) -> Self raise EvalError
+
+pub struct ScoringRegistry {
+  entries : Map[String, Scorer]
+}
+pub fn ScoringRegistry::evaluate(Self, EvalCase, CaseResult) -> ScoringResult
+pub fn ScoringRegistry::new() -> Self
+pub fn ScoringRegistry::register(Self, Scorer) -> Unit raise EvalError
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ScoringResult {
+  case_id : String
+  repetition : Int32
+  objective_passed : Bool
+  weighted_score : Double?
+  evidence : Array[ScoreEvidence]
+}
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Status {
