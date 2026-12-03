@@ -45,7 +45,7 @@ pub fn validate_trace(Array[TraceEvent], max_events? : Int32) -> Unit raise Eval
 
 // Errors
 #derive(@debug.Debug)
-pub suberror EvalError {
+pub(all) suberror EvalError {
   Invalid(String)
   AdapterFailure(String)
   AdapterTimeout

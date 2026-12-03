@@ -93,7 +93,7 @@ pub(all) struct Limits {
 
 ///|
 #derive(Debug)
-pub suberror EvalError {
+pub(all) suberror EvalError {
   Invalid(String)
   AdapterFailure(String)
   AdapterTimeout

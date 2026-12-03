@@ -38,6 +38,30 @@ test "runner isolates failure timeout and missing tool despite correct answer" {
 }
 
 ///|
+struct DeadlineAgent {}
+
+///|
+impl @moonagent_eval.AgentAdapter for DeadlineAgent with fn respond(
+  _self,
+  _input,
+  _history,
+) {
+  raise @moonagent_eval.AdapterTimeout
+}
+
+///|
+test "external adapters can report explicit timeout" {
+  let c = @moonagent_eval.EvalCase::new("deadline", null, true)
+  let d : @moonagent_eval.Dataset = {
+    id: "external",
+    version: "1",
+    cases: [c],
+  }
+  let results = @moonagent_eval.run(d, _ => DeadlineAgent::{ })
+  assert_eq(results[0].status, @moonagent_eval.Timeout)
+}
+
+///|
 test "runner multi-turn history safety and resource guards" {
   let c = @moonagent_eval.EvalCase::new("multi", "first", ["first", []])
   let d : @moonagent_eval.Dataset = {
