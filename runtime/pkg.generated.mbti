@@ -7,11 +7,29 @@ import {
 }
 
 // Values
+pub fn decode_completion(@json.Json, elapsed_ms? : Int32) -> @moonagent_eval.Observation raise
+
+pub async fn post_json_bounded(String, @json.Json, bearer? : String, timeout_ms? : Int32, max_bytes? : Int32, allow_loopback? : Bool) -> @json.Json
+
 pub async fn[A : AsyncAgent] run_async(@moonagent_eval.Dataset, (@moonagent_eval.EvalCase) -> A raise, limits? : @moonagent_eval.Limits, repeat? : Int32, concurrency? : Int32, scorer? : (@moonagent_eval.EvalCase, @moonagent_eval.Observation) -> Array[@moonagent_eval.Check] raise) -> Array[@moonagent_eval.CaseResult]
+
+pub fn validate_endpoint(String, allow_loopback? : Bool) -> Unit raise @moonagent_eval.EvalError
 
 // Errors
 
 // Types and methods
+pub struct ChatAgent {
+  endpoint : String
+  model : String
+  key : String
+  system : String
+  tools : Array[@json.Json]
+  timeout_ms : Int32
+  allow_loopback : Bool
+}
+pub fn ChatAgent::new(String, String, key? : String, system? : String, tools? : Array[@json.Json], timeout_ms? : Int32, allow_loopback? : Bool) -> Self raise @moonagent_eval.EvalError
+pub fn ChatAgent::request(Self, @json.Json, Array[@json.Json]) -> @json.Json
+pub impl AsyncAgent for ChatAgent
 
 // Type aliases
 
