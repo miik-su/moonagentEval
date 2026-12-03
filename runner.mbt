@@ -82,7 +82,9 @@ fn[A : AgentAdapter] run_case(
     let agent = factory(c)
     for input in inputs {
       append_event(events, "input", input, elapsed, limits)
-      let reply = agent.respond(input, history.copy())
+      let reply = snapshot_observation(
+        agent.respond(snapshot_json(input), history.map(snapshot_json)),
+      )
       if reply.elapsed_ms < 0 || (reply.tokens is Some(t) && t < 0) {
         raise Invalid("negative observation accounting")
       }

@@ -41,6 +41,42 @@ test "runner isolates failure timeout and missing tool despite correct answer" {
 struct DeadlineAgent {}
 
 ///|
+struct MutableStateAgent {
+  state : Map[String, Json]
+}
+
+///|
+impl @moonagent_eval.AgentAdapter for MutableStateAgent with fn respond(
+  self,
+  _input,
+  history,
+) {
+  self.state["turn"] = if history.is_empty() { 1 } else { 2 }
+  {
+    output: true,
+    calls: [],
+    state: Json::object(self.state),
+    elapsed_ms: 0,
+    tokens: None,
+  }
+}
+
+///|
+test "runner snapshots mutable adapter state between turns" {
+  let c = @moonagent_eval.EvalCase::new("snapshot", null, true)
+  let d : @moonagent_eval.Dataset = {
+    id: "snapshot",
+    version: "1",
+    cases: [{ ..c, turns: [null], }],
+  }
+  let results = @moonagent_eval.run(d, _ => MutableStateAgent::{
+    state: Map([]),
+  })
+  assert_eq(results[0].observations[0].state, { "turn": 1 })
+  assert_eq(results[0].observations[1].state, { "turn": 2 })
+}
+
+///|
 impl @moonagent_eval.AgentAdapter for DeadlineAgent with fn respond(
   _self,
   _input,

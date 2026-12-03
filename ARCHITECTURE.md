@@ -21,7 +21,7 @@ flowchart LR
   Results --> Reports
 ```
 
-The runner prevalidates limits and identity, creates a fresh adapter for each case/repetition, and passes a copy of accumulated input/output history to each turn. It checks the final output and final state via custom scorers, and all tool calls across turns. One adapter/scorer error produces one terminal error result; later independent cases still execute. Internal state goes Pending → Running → Passed/Failed/ExecutionError/Timeout, or Pending → Skipped. Pending/Running are never emitted as normal results.
+The runner prevalidates limits and identity, creates a fresh adapter for each case/repetition, and passes deep JSON snapshots of input and accumulated history to each turn. Returned observations are also snapshotted so later adapter mutations cannot rewrite previous state/output/tool records. It checks the final output and final state via custom scorers, and all tool calls across turns. One adapter/scorer error produces one terminal error result; later independent cases still execute. Internal state goes Pending → Running → Passed/Failed/ExecutionError/Timeout, or Pending → Skipped. Pending/Running are never emitted as normal results.
 
 Tool matching uses exact JSON argument equality for acceptance. Ordered matching uses dynamic programming so overlapping optional/required calls are not greedily misclassified. Independent occurrence matching supplies name/argument diagnostics and statistics; ordering remains a separate constraint. Unordered matching consumes every actual call; subsequence matching permits unrelated calls. Optional calls may be omitted, but do not license arbitrary extra calls in strict mode.
 
