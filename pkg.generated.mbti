@@ -23,6 +23,8 @@ pub fn encode_baseline(Baseline) -> String
 
 pub fn encode_trace(Array[TraceEvent]) -> String raise EvalError
 
+pub fn evaluate_team(TeamSpec, Array[TeamEvent]) -> TeamResult raise EvalError
+
 pub fn json_report(Array[CaseResult]) -> String
 
 pub fn junit_report(Array[CaseResult]) -> String
@@ -178,6 +180,13 @@ pub(all) struct Observation {
 }
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Participant {
+  id : String
+  role : String
+  allowed_tools : Array[String]
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PluginScore {
   score : Double
   reason : String
@@ -266,6 +275,31 @@ pub(all) enum Status {
   Skipped
 }
 pub fn Status::can_transition(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct TeamEvent {
+  sequence : Int32
+  actor : String
+  recipient : String?
+  kind : String
+  payload : @json.Json
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct TeamResult {
+  passed : Bool
+  checks : Array[Check]
+  tool_calls_by_actor : Map[String, Int32]
+  messages_by_actor : Map[String, Int32]
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct TeamSpec {
+  participants : Array[Participant]
+  required_handoffs : Array[(String, String)]
+  final_actor : String
+  max_events : Int32
+}
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ToolCall {
