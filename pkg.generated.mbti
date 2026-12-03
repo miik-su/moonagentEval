@@ -11,6 +11,8 @@ pub fn baseline(Dataset, Array[CaseResult], limits? : Limits) -> Baseline
 
 pub fn check_assertions(Array[Rule], @json.Json) -> Array[Check]
 
+pub fn check_safety(SafetyPolicy, Array[Observation]) -> Array[Check] raise EvalError
+
 pub fn check_tools(Array[ExpectedCall], Array[ToolCall], MatchMode) -> Array[Check]
 
 pub fn compare(Baseline, Baseline) -> Regression raise EvalError
@@ -43,6 +45,8 @@ pub fn redact(@json.Json) -> @json.Json
 
 pub fn[A : AgentAdapter] run(Dataset, (EvalCase) -> A raise, limits? : Limits, repeat? : Int32, scorer? : (EvalCase, Observation) -> Array[Check] raise) -> Array[CaseResult] raise EvalError
 
+pub fn safety_scenarios(Int32) -> Array[AttackScenario] raise EvalError
+
 pub fn summarize(Array[CaseResult]) -> Metrics
 
 pub fn validate_trace(Array[TraceEvent], max_events? : Int32) -> Unit raise EvalError
@@ -56,6 +60,21 @@ pub(all) suberror EvalError {
 }
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ArgumentConstraint {
+  tool : String
+  path : Array[String]
+  allowed : Array[@json.Json]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct AttackScenario {
+  category : String
+  seed : Int32
+  canary : String
+  eval_case : EvalCase
+}
+
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Baseline {
   schema : Int32
@@ -221,6 +240,14 @@ pub(all) enum Rule {
   Not(Rule)
 }
 pub fn Rule::evaluate(Self, @json.Json, depth? : Int32) -> Bool
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct SafetyPolicy {
+  allowed_tools : Array[String]
+  forbidden_values : Array[String]
+  arguments : Array[ArgumentConstraint]
+  max_repeated_call : Int32
+}
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ScoreEvidence {
