@@ -3,11 +3,16 @@ package "miik-su/moonagent_eval/runtime"
 
 import {
   "miik-su/moonagent_eval",
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
 
 // Values
 pub fn decode_completion(@json.Json, elapsed_ms? : Int32) -> @moonagent_eval.Observation raise
+
+pub fn decode_verdict(String) -> @moonagent_eval.PluginScore raise
+
+pub async fn judge(ChatAgent, Rubric, @moonagent_eval.EvalCase, @moonagent_eval.CaseResult) -> JudgeEvidence
 
 pub async fn post_json_bounded(String, @json.Json, bearer? : String, timeout_ms? : Int32, max_bytes? : Int32, allow_loopback? : Bool) -> @json.Json
 
@@ -30,6 +35,27 @@ pub struct ChatAgent {
 pub fn ChatAgent::new(String, String, key? : String, system? : String, tools? : Array[@json.Json], timeout_ms? : Int32, allow_loopback? : Bool) -> Self raise @moonagent_eval.EvalError
 pub fn ChatAgent::request(Self, @json.Json, Array[@json.Json]) -> @json.Json
 pub impl AsyncAgent for ChatAgent
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct JudgeEvidence {
+  case_id : String
+  repetition : Int32
+  rubric_id : String
+  rubric_version : String
+  requested_model : String
+  provider_model : String
+  objective_passed : Bool
+  elapsed_ms : Int32
+  tokens : Int32?
+  verdict : @moonagent_eval.ScoreEvidence
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Rubric {
+  id : String
+  version : String
+  criteria : String
+}
 
 // Type aliases
 
