@@ -3,3 +3,4 @@ _build/
 reports/
 *.tmp
 examples/demo/local-*
+tmp/

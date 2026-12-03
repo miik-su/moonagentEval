@@ -22,3 +22,11 @@ Each row is a substantive commit boundary, in dependency order:
 Architecture: one public library package owns concrete types; cohesive source files separate responsibilities. A separate CLI package owns host I/O. This keeps the evaluation library usable without an OS or model SDK.
 
 Reference design: [AgentEvals](https://github.com/langchain-ai/agentevals) documents strict/unordered/subset trajectory matching. We adopt the distinction between output and trajectory checks; no upstream source is copied. Local MoonHarness manages processes and MoonDevStack manages service stacks; neither responsibility belongs here.
+
+## Delivery reconciliation, 2026-12-03
+
+All fourteen implementation boundaries above now have concrete source, tests/examples or documentation. Additional commits fix cumulative budgets and nested-negation validation, and add an unweighted result diagnostic score. P0 and the listed P1 capabilities are implemented within the documented synchronous/offline scope. No live model service, sandbox or forced adapter preemption is claimed. The initial schedule was not used.
+
+The conceptual module tree was consolidated into one public library package plus CLI and independent adapter example. Baselines are explicit private artifacts; report exports use a safe projection. Full-suite validation from the original plan was replaced by user-requested key tests and CLI smoke. No fake Issues/PRs or historical dates were created to manufacture development activity.
+
+`TESTING.md` records the actual focused evidence. Source packaging was inspected; private local reports/baselines are ignored and excluded. The application brief, demo walkthrough and rendered one-page PDF are delivered in the repository. Mooncakes upload, tagged binary releases, registration forms and all P2 capabilities remain outside this source delivery.
