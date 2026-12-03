@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "miik-su/moonagent_eval/runtime"
+
+import {
+  "miik-su/moonagent_eval",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub async fn[A : AsyncAgent] run_async(@moonagent_eval.Dataset, (@moonagent_eval.EvalCase) -> A raise, limits? : @moonagent_eval.Limits, repeat? : Int32, concurrency? : Int32, scorer? : (@moonagent_eval.EvalCase, @moonagent_eval.Observation) -> Array[@moonagent_eval.Check] raise) -> Array[@moonagent_eval.CaseResult]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
+pub(open) trait AsyncAgent {
+  async fn respond(Self, @json.Json, Array[@json.Json]) -> @moonagent_eval.Observation
+}
