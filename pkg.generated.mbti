@@ -7,9 +7,13 @@ import {
 }
 
 // Values
+pub fn analyze_performance(Array[CaseResult], wall_ms? : Int32) -> PerformanceReport raise EvalError
+
 pub fn baseline(Dataset, Array[CaseResult], limits? : Limits) -> Baseline
 
 pub fn check_assertions(Array[Rule], @json.Json) -> Array[Check]
+
+pub fn check_performance(PerformanceReport, PerformanceBudget) -> Array[Check] raise EvalError
 
 pub fn check_safety(SafetyPolicy, Array[Observation]) -> Array[Check] raise EvalError
 
@@ -203,6 +207,28 @@ pub(all) struct Participant {
   id : String
   role : String
   allowed_tools : Array[String]
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct PerformanceBudget {
+  p95_ms : Int32?
+  max_failure_rate : Double?
+  min_throughput : Double?
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct PerformanceReport {
+  observed_cases : Int32
+  failures : Int32
+  latency_samples : Int32
+  mean_ms : Double?
+  p50_ms : Int32?
+  p95_ms : Int32?
+  p99_ms : Int32?
+  max_ms : Int32?
+  histogram : Array[Int32]
+  throughput_per_second : Double?
+  wall_ms : Int32?
 }
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
