@@ -1,0 +1,9 @@
+import {
+  "miik-su/moonagent_eval/web/model",
+}
+
+pkgtype(kind: "executable")
+
+options(
+  targets: { "main.mbt": [ "js" ], "dom.mbt": [ "js" ] },
+)

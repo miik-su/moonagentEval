@@ -1,0 +1,15 @@
+----
+import {
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/env",
+}
+----
+async fn main {
+  let build = @process.run(@env.get_env_var("MOON").unwrap_or("moon"), ["build", "--target", "js", "web"])
+  if build.exit_code != 0 { fail("Web build failed") }
+  @fs.mkdir("web/dist", recursive=true, allow_existing=true)
+  @fs.write_binary("web/dist/web.js", @fs.read_binary("_build/js/debug/build/web/web.js"))
+  @fs.write_text("web/dist/index.html", @fs.read_text("web/index.html"))
+  println("Built web/dist/index.html; open locally or serve this directory.")
+}

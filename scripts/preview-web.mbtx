@@ -1,0 +1,23 @@
+----
+import {
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/encoding/utf8",
+}
+----
+async fn main {
+  let server = @http.Server(@socket.Addr::parse("127.0.0.1:18742"))
+  defer server.close()
+  println("Local: http://127.0.0.1:18742")
+  server.run_forever(async fn(request, conn) {
+    defer conn.close()
+    let path = if request.path == "/" { "index.html" } else if request.path == "/web.js" { "web.js" } else { "" }
+    if path.is_empty() { conn.send_response(404, "Not Found"); conn.end_response(); return }
+    let body = @fs.read_text("web/dist/" + path)
+    let mime = if path == "web.js" { "application/javascript" } else { "text/html; charset=utf-8" }
+    conn.send_response(200, "OK", extra_headers=Map::from_array([(@http.CaseInsensitiveString("Content-Type"), mime)]))
+    conn.write(@utf8.encode(body))
+    conn.end_response()
+  })
+}

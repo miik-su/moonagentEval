@@ -1,0 +1,30 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "miik-su/moonagent_eval/web/model"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn demo_rows() -> Array[Row]
+
+pub fn read_report(String) -> Array[Row] raise
+
+pub fn select_rows(Array[Row], String, String) -> Array[Row]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Row {
+  id : String
+  status : String
+  repetition : Int32
+  elapsed : Int32
+  trace : @json.Json
+}
+
+// Type aliases
+
+// Traits
