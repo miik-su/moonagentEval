@@ -5,6 +5,10 @@ pub fn json_report(results : Array[CaseResult]) -> String {
     "case_id": @json.to_json(r.case_id),
     "repetition": @json.to_json(r.repetition),
     "status": @json.to_json(r.status),
+    "score": match r.score() {
+      Some(value) => Json::number(value)
+      None => Json::null()
+    },
     "elapsed_ms": @json.to_json(r.elapsed_ms),
     "checks": @json.to_json(
       r.checks.mapi((i, c) => (i + 1, c.category, c.passed)),
