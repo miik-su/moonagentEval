@@ -34,6 +34,7 @@ async fn[A : AsyncAgent] acquire(
     let agent = factory(c)
     for input in inputs {
       if event_count + 2 > limits.max_trace {
+        steps.push(@eval.Limited)
         break
       }
       let start = @async.now()
@@ -61,6 +62,12 @@ async fn[A : AsyncAgent] acquire(
         call_count + inputs.length() > limits.max_steps ||
         event_count > limits.max_trace ||
         denied {
+        if elapsed >= limits.timeout_ms {
+          steps.push(@eval.TimedOut)
+        }
+        break
+      }
+      if frozen.tokens is Some(tokens) && tokens < 0 {
         break
       }
       history.push(clone_json(input))

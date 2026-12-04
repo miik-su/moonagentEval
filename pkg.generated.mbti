@@ -61,6 +61,7 @@ pub(all) suberror EvalError {
   Invalid(String)
   AdapterFailure(String)
   AdapterTimeout
+  ResourceLimit
 }
 
 // Types and methods
@@ -182,6 +183,7 @@ pub(all) enum MockStep {
   Reply(Observation)
   Fail(String)
   TimedOut
+  Limited
   EchoHistory
 }
 

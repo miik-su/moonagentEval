@@ -172,6 +172,12 @@ pub async fn distribute(
   timeout_ms~ : Int32 = 60000,
 ) -> DistributedResult {
   let dataset = @eval.parse_jsonl(source, id~, version~)
+  if run_id.trim().is_empty() ||
+    run_id.length() > 128 ||
+    timeout_ms < 1 ||
+    timeout_ms > 86400000 {
+    raise @eval.Invalid("invalid run id or remote timeout")
+  }
   @eval.run(dataset, _ => @eval.MockAgent::new([]), limits~, repeat~) |> ignore
   if workers.is_empty() ||
     workers.length() > 64 ||
@@ -198,11 +204,21 @@ pub async fn distribute(
     if cases.is_empty() {
       continue
     }
+    let selected_lines : Array[String] = []
+    for line in source.split("\n") {
+      if line.trim().is_empty() {
+        continue
+      }
+      if @json.parse(line) is { "id": String(case_id), .. } &&
+        cases.iter().any(c => c.id == case_id) {
+        selected_lines.push(line.to_owned())
+      }
+    }
     let request : ShardRequest = {
       schema: 1,
       run_id,
       shard_id: i,
-      dataset_jsonl: source,
+      dataset_jsonl: selected_lines.join("\n"),
       dataset_id: id,
       dataset_version: version,
       case_ids: cases.map(c => c.id),

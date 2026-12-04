@@ -11,6 +11,7 @@ pub(all) enum MockStep {
   Reply(Observation)
   Fail(String)
   TimedOut
+  Limited
   EchoHistory
 }
 
@@ -33,6 +34,7 @@ pub impl AgentAdapter for MockAgent with fn respond(self, input, history) {
     Some(Reply(reply)) => reply
     Some(Fail(message)) => raise AdapterFailure(message)
     Some(TimedOut) => raise AdapterTimeout
+    Some(Limited) => raise ResourceLimit
     Some(EchoHistory) =>
       {
         output: Json::array(history.copy()),

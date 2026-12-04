@@ -133,6 +133,14 @@ fn[A : AgentAdapter] run_case(
         passed: false,
       })
     }
+    ResourceLimit => {
+      status = Failed
+      checks.push({
+        category: "constraint",
+        message: "async acquisition resource guard",
+        passed: false,
+      })
+    }
     AdapterTimeout => {
       status = Timeout
       checks.push({

@@ -97,6 +97,7 @@ pub(all) suberror EvalError {
   Invalid(String)
   AdapterFailure(String)
   AdapterTimeout
+  ResourceLimit
 }
 
 ///|
