@@ -26,5 +26,13 @@ jobs:
       - run: moon test --target wasm security_test.mbt
       - run: moon test --target wasm regression_test.mbt
       - run: moon test --target wasm cli/arguments_wbtest.mbt
+      - run: moon test --target wasm cli/config_wbtest.mbt
+      - run: moon test --target wasm runtime/runner_test.mbt
+      - run: moon test --target wasm runtime/http_test.mbt
+      - run: moon test --target wasm runtime/distributed_test.mbt
+      - run: moon test --target wasm runtime/distributed_wbtest.mbt
+      - run: moon test --target wasm web/model/model_test.mbt
       - run: moon build --target wasm cli
       - run: moon run scripts/smoke.mbtx
+      - run: moon run scripts/p2-smoke.mbtx
+      - run: moon run scripts/build-web.mbtx
