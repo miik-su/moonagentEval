@@ -1,0 +1,1 @@
+[{"name":"local-worker","url":"http://127.0.0.1:18743/evaluate","token_env":"MOONAGENTEVAL_WORKER_TOKEN","allow_loopback":true}]

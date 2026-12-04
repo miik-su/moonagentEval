@@ -1,0 +1,1 @@
+{"participants":[{"id":"researcher","role":"research","allowed_tools":["search"]},{"id":"writer","role":"synthesis","allowed_tools":[]}],"required_handoffs":[["researcher","writer"]],"final_actor":"writer","max_events":64}

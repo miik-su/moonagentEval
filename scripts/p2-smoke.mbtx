@@ -1,0 +1,91 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+}
+----
+
+async fn cli(args : Array[String], expected : Int) -> String {
+  let result = @process.run(@env.get_env_var("MOON").unwrap_or("moon"), ["run", "--target", "wasm", "cli", "--"] + args,
+    stdout=Collect, stderr=Collect, extra_env={ "MOONAGENTEVAL_TEST_KEY": "local-contract-key", "MOONAGENTEVAL_TEST_TOKEN": "local-contract-worker-token" })
+  if result.exit_code != expected { fail("expected \{expected}, got \{result.exit_code}: \{result.stdout_text()} \{result.stderr_text()}") }
+  result.stdout_text()
+}
+
+async fn main {
+  let root = @fs.tmpdir(prefix="moonagent-p2-smoke-")
+  @fs.write_text(root + "/cases.jsonl", "{\"id\":\"a\",\"input\":\"ping\",\"expected_output\":\"pong\"}\n{\"id\":\"b\",\"input\":\"ping\",\"expected_output\":\"pong\"}\n")
+  for name in ["rubric.json", "team.json", "team-events.json"] { @fs.write_text(root + "/" + name, @fs.read_text("examples/p2/" + name)) }
+  @fs.write_text(root + "/scorers.json", "[{\"name\":\"pong\",\"version\":\"1\",\"target\":\"output\",\"rule\":{\"type\":\"equals\",\"value\":\"pong\"}}]")
+  @fs.write_text(root + "/safety.json", "{\"allowed_tools\":[],\"forbidden_values\":[\"PRIVATE_CANARY\"],\"arguments\":[],\"max_repeated_call\":1}")
+  @fs.write_text(root + "/budget.json", "{\"min_throughput\":1}")
+  let model = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
+  defer model.close()
+  let endpoint = "http://" + model.local_addr().to_string() + "/chat"
+  for (name, model_name) in [("model.json", "fixture"), ("judge.json", "judge-fixture")] {
+    let config : Json = { "endpoint": Json::string(endpoint), "model": Json::string(model_name), "key_env": "MOONAGENTEVAL_TEST_KEY", "allow_loopback": true }
+    @fs.write_text(root + "/" + name, config.stringify())
+  }
+  @async.with_task_group(async fn(group) {
+    let task = group.spawn(async fn () {
+      for _ in 0..<4 {
+        let conn = model.accept()
+        defer conn.close()
+        let request = conn.read_request()
+        assert_eq(request.headers.get(@http.CaseInsensitiveString("Authorization")), Some("Bearer local-contract-key"))
+        let body = @json.parse(@utf8.decode(conn.read_all()))
+        let content = if body is { "model": String("judge-fixture"), .. } { "{\"score\":0.9,\"reason\":\"contract verdict\"}" } else { "pong" }
+        let response : Json = { "model": "fixture-v1", "choices": [{ "message": { "content": Json::string(content) } }], "usage": { "total_tokens": 5 } }
+        conn.send_response(200, "OK")
+        conn.write(@utf8.encode(response.stringify()))
+        conn.end_response()
+      }
+    })
+    let live = cli(["live", "--root", root, "--dataset", "cases.jsonl", "--config", "model.json", "--judge", "judge.json", "--rubric", "rubric.json", "--judge-min-score", "0.8", "--scorers", "scorers.json", "--safety", "safety.json", "--save-baseline", "live.json"], 0)
+    guard @json.parse(live) is { "evaluation": { "metrics": { "passed": 2, .. }, .. }, "subjective_judges": Array(judges), .. } && judges.length() == 2 else { fail("live/judge envelope mismatch") }
+    assert_false(live.contains("local-contract-key"))
+    assert_false(live.contains("contract verdict"))
+    @fs.write_text(root + "/public.json", live)
+    task.wait()
+  })
+  let baseline = @json.parse(@fs.read_text(root + "/live.json"))
+  cli(["live", "--root", root, "--dataset", "cases.jsonl", "--config", "model.json", "--output", "public.json"], 2) |> ignore
+  cli(["live", "--root", root, "--dataset", "cases.jsonl", "--config", "model.json", "--judge-min-score", "0.8"], 2) |> ignore
+  guard baseline is { "results": Array(recorded), .. } else { fail("missing baseline rows") }
+  let remote = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
+  defer remote.close()
+  let workers : Json = Json::array([0,1].map(i => { "name": Json::string("worker-\{i}"), "url": Json::string("http://" + remote.local_addr().to_string() + "/evaluate"), "token_env": "MOONAGENTEVAL_TEST_TOKEN", "allow_loopback": true }))
+  @fs.write_text(root + "/workers.json", workers.stringify())
+  @async.with_task_group(async fn(group) {
+    let task = group.spawn(async fn () {
+      for _ in 0..<2 {
+        let conn = remote.accept()
+        defer conn.close()
+        let request = conn.read_request()
+        assert_eq(request.headers.get(@http.CaseInsensitiveString("Authorization")), Some("Bearer local-contract-worker-token"))
+        let body = @json.parse(@utf8.decode(conn.read_all()))
+        guard body is { "run_id": run_id, "shard_id": shard_id, "case_ids": Array(ids), .. } else { fail("bad shard request") }
+        let rows = recorded.filter(row => match row { { "case_id": id, .. } => ids.contains(id); _ => false })
+        let response : Json = { "schema": 1, "run_id": run_id, "shard_id": shard_id, "results": Json::array(rows) }
+        conn.send_response(200, "OK")
+        conn.write(@utf8.encode(response.stringify()))
+        conn.end_response()
+      }
+    })
+    let output = cli(["distributed", "--root", root, "--dataset", "cases.jsonl", "--workers", "workers.json", "--run-id", "p2-smoke"], 0)
+    guard @json.parse(output) is { "evaluation": { "metrics": { "passed": 2, .. }, .. }, "shards": Array(shards), .. } && shards.length() == 2 else { fail("distributed envelope mismatch") }
+    task.wait()
+  })
+  cli(["team", "--root", root, "--spec", "team.json", "--events", "team-events.json"], 0) |> ignore
+  cli(["analyze", "--root", root, "--baseline", "live.json", "--performance-budget", "budget.json"], 1) |> ignore
+  cli(["attacks", "--root", root, "--seed", "42", "--output", "attacks.jsonl"], 0) |> ignore
+  let validated = cli(["validate", "--root", root, "--dataset", "attacks.jsonl"], 0)
+  assert_true(validated.contains("4 cases"))
+  println("P2 CLI smoke passed: live transport + judge + plugins + safety, two remote shards, team, performance gate and attack dataset. Artifacts: \{root}")
+}

@@ -1,0 +1,1 @@
+{"endpoint":"https://api.openai.com/v1/chat/completions","model":"set-your-model","key_env":"MOONAGENTEVAL_API_KEY","timeout_ms":30000}
