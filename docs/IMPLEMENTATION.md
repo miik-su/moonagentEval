@@ -30,3 +30,7 @@ All fourteen implementation boundaries above now have concrete source, tests/exa
 The conceptual module tree was consolidated into one public library package plus CLI and independent adapter example. Baselines are explicit private artifacts; report exports use a safe projection. Full-suite validation from the original plan was replaced by user-requested key tests and CLI smoke. No fake Issues/PRs or historical dates were created to manufacture development activity.
 
 `TESTING.md` records the actual focused evidence. Source packaging was inspected; private local reports/baselines are ignored and excluded. The application brief, demo walkthrough and rendered one-page PDF are delivered in the repository. Mooncakes upload, tagged binary releases, registration forms and all P2 capabilities remain outside this source delivery.
+
+## P2 continuation, 2026-12-04
+
+The user subsequently authorized the remaining P2 implementation. Source 0.2.0 delivers the scoped P2 modules, runtime, CLI, examples and browser explorer listed in [P2.md](P2.md). The preceding paragraph records the historical 0.1.0 delivery, not the current feature set. Mooncakes upload, tagged binary releases and registration forms remain unperformed.

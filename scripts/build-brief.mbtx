@@ -27,13 +27,14 @@ async fn main {
     #|small = ParagraphStyle('small', parent=body, fontSize=8.5, leading=13, textColor=HexColor('#54646b'))
     #|story = [Paragraph('MoonAgentEval', title), Paragraph('MoonBit 原生 AI Agent 评估与回归测试框架', subtitle)]
     #|story += [Paragraph('需求与项目价值', heading), Paragraph('最终答案正确，不代表工具调用正确。本项目将任务断言、工具名称与参数、调用次数与顺序、多轮轨迹和版本基线整合为可复现的离线评估流程，让 Agent 行为错误能够进入 CI 并被明确定位。', body)]
-    #|story += [Paragraph('已实现的交付', heading), Paragraph('MoonBit 核心库与 CLI；严格 JSONL 数据加载；类型敏感的 JSON、文本、数值及组合断言；严格、有序子序列、无序和可选工具匹配；独立适配器、多轮历史、模拟工具和异常注入；白名单及累计资源预算；轨迹脱敏；指标、一致性和兼容基线；JSON、Markdown、JUnit 报告。', body)]
-    #|story += [Paragraph('可核查的运行证据', heading), Paragraph('正常录制：3 个任务重复 3 次，9/9 通过。退化录制：答案相同但天气参数错误、多轮遗忘和超时，产生 2 个失败及 1 个超时；比较基线识别 3 个退化用例。独立 MoonBit 适配器示例验证会话状态和自定义评分。上述数值来自模拟数据，不是实际模型能力成绩。', body)]
-    #|story += [Paragraph('工程质量与原创性', heading), Paragraph('连续按功能提交；Linux 与 Windows 关键 CI 已通过。按本次要求仅执行必要测试及 CLI 冒烟，验证退出码 0/1/2、路径穿越拒绝和覆盖保护，不宣称全量测试或覆盖率。Apache-2.0；合成数据许可、第三方来源、公开 API 和使用文档齐备。借鉴 AgentEvals 匹配概念，未复制其源代码。', body)]
-    #|story += [Paragraph('边界与后续', heading), Paragraph('评估 Agent，不提供 Agent 运行框架或进程编排。实时强制取消和外部权限由适配器负责，不提供代码沙箱。真实模型服务、主观评分、分布式及 Web 界面为后续方向。Mooncakes 已完成打包准备，尚未发布；本材料不承诺任何赛事录取结果。', body)]
-    #|story += [Spacer(1, 18), Paragraph('仓库：<link href="https://github.com/miik-su/moonagentEval">https://github.com/miik-su/moonagentEval</link><br/>演示：moon run --target wasm cli -- run --root examples/demo --dataset cases.jsonl --recordings recordings.json --repeat 3 --format markdown<br/>完整申报说明：docs/APPLICATION.md　|　验收方法：TESTING.md<br/>材料日期：2026-12-03　|　源码版本：0.1.0', small)]
+    #|story += [Paragraph('已实现的交付', heading), Paragraph('MoonBit 核心库与 CLI；严格 JSONL、类型断言、工具轨迹、多轮与资源预算；指标、基线和三种报告。P2 已补齐异步实时 HTTP 模型、独立主观裁判、版本化评分插件、团队交接评估、安全场景、性能分布和门限、带鉴权的远程分片，以及 MoonBit 编译的浏览器报告界面。', body)]
+    #|story += [Paragraph('可核查的运行证据', heading), Paragraph('正常录制 9/9 通过；退化录制得到 2 个失败和 1 个超时，识别 3 个退化。P2 冒烟使用实际本地 HTTP 服务和 CLI，验证模型协议、独立裁判、插件、安全策略、两个远程分片、团队评估、性能失败门限和攻击集导出。浏览器实测筛选、图表及脱敏轨迹；未运行付费模型能力基准。', body)]
+    #|story += [Paragraph('工程质量与原创性', heading), Paragraph('连续按功能提交；Linux 与 Windows 运行关键 CI。按要求仅执行必要测试及 CLI 冒烟，验证网络上限、鉴权、超时、结果校验、退出码及文件保护，不宣称全量测试或覆盖率。Apache-2.0；合成数据、来源、公开 API 和中英文文档齐备。核心、CLI、worker 与自动化以 MoonBit 为主，仅保留必要浏览器 DOM 绑定。', body)]
+    #|story += [Paragraph('边界与后续', heading), Paragraph('主观分数不覆盖确定性失败；模型工具请求不会自动执行。异步层可取消协作式 I/O，不提供代码沙箱。团队模块评估协作记录；分布式是有界 HTTP 分片，非持久队列。浏览器本地处理公开报告。流式 SDK、工具执行框架与队列为后续方向；Mooncakes 尚未发布，不承诺赛事录取。', body)]
+    #|story += [Spacer(1, 18), Paragraph('仓库：<link href="https://github.com/miik-su/moonagentEval">https://github.com/miik-su/moonagentEval</link><br/>离线演示：moon run scripts/smoke.mbtx<br/>P2 联测：moon run scripts/p2-smoke.mbtx<br/>完整申报说明：docs/APPLICATION.md　|　使用与验收：docs/P2-USAGE.md / TESTING.md<br/>材料日期：2026-12-04　|　源码版本：0.2.0', small)]
     #|doc = SimpleDocTemplate('output/pdf/moonagent-eval-brief.pdf', pagesize=A4, rightMargin=44, leftMargin=44, topMargin=40, bottomMargin=36, title='MoonAgentEval 项目申报说明', author='MoonAgentEval contributors')
     #|doc.build(story)
-  @process.run(python, ["-c", renderer, font]) |> ignore
+  let result = @process.run(python, ["-c", renderer, font])
+  if result.exit_code != 0 { fail("PDF renderer failed") }
   println("Created output/pdf/moonagent-eval-brief.pdf; render and inspect before delivery.")
 }

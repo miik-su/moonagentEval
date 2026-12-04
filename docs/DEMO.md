@@ -9,3 +9,7 @@
 7. 展示 Actions 和连续功能提交；说明仅运行关键测试，说明沙箱、实时强制取消、P2 和未发布 Mooncakes 等边界。
 
 运行命令见 `examples/README.md`；可自动复核的演示是 `moon run scripts/smoke.mbtx`。
+
+## P2 演示补充
+
+运行 `moon run scripts/p2-smoke.mbtx` 展示实时协议、独立裁判和两个远程分片的联测。强调使用本地合约服务，没有付费模型成绩。运行 `team` 命令展示成员交接与权限；运行 `attacks` 后校验生成的 4 类合成场景。构建 Web 并本地预览，展示用例筛选、延迟分布和脱敏轨迹。完整步骤见 `docs/P2-USAGE.md`，部署及能力边界见 LIMITATIONS.md。
