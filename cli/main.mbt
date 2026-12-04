@@ -15,6 +15,11 @@ fn render(
 async fn execute(args : Array[String]) -> Int32 {
   let (command, options) = parse_args(args)
   let root = @fs.realpath(options.get("--root").unwrap_or("."))
+  if ["live", "worker", "distributed", "team", "analyze", "attacks"].contains(
+      command,
+    ) {
+    return execute_p2(command, options, root)
+  }
   if command == "compare" {
     let old = @eval.decode_baseline(
       read_bounded(root, need(options, "--baseline"), budget=33554432),
@@ -104,7 +109,7 @@ async fn main {
   let args = @env.args()[1:].to_owned()
   if args.is_empty() || args == ["--help"] {
     println(
-      "MoonAgentEval: run|validate|compare|report --root DIR [options]\nrun --dataset FILE --recordings FILE [--repeat N] [--format json|markdown|junit] [--output FILE] [--baseline FILE] [--save-baseline FILE]\nvalidate --dataset FILE\ncompare --baseline FILE --current FILE\nreport --baseline FILE [--format FORMAT]\nFile names are basenames inside --root. Outputs must not exist. Exit: 0 pass, 1 evaluation/regression failure, 2 usage/data/I/O error.",
+      "MoonAgentEval: run|validate|compare|report|live|worker|distributed|team|analyze|attacks --root DIR [options]\nrun --dataset FILE --recordings FILE [--repeat N] [--format json|markdown|junit] [--output FILE]\nlive --dataset FILE --config FILE [--judge FILE --rubric FILE] [--scorers FILE] [--safety FILE]\nworker --recordings FILE|--config FILE [--listen 127.0.0.1:18743] --token-env ENV\ndistributed --dataset FILE --workers FILE [--run-id ID]\nteam --spec FILE --events FILE\nanalyze --baseline FILE [--wall-ms N] [--performance-budget FILE]\nattacks --seed N [--output FILE]\ncompare --baseline FILE --current FILE; report --baseline FILE [--format FORMAT]\nFiles are basenames inside --root; outputs must not exist. Exit: 0 pass, 1 evaluation/regression/policy failure, 2 usage/data/I/O error. See docs/P2-USAGE.md.",
     )
     @env.exit(if args.is_empty() { 2 } else { 0 })
   }

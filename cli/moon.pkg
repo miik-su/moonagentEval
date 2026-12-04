@@ -1,5 +1,7 @@
 import {
   "miik-su/moonagent_eval" @eval,
+  "miik-su/moonagent_eval/runtime",
+  "moonbitlang/core/async",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
