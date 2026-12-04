@@ -3,5 +3,6 @@ _build/
 reports/
 *.tmp
 examples/demo/local-*
+examples/p2/local-*
 tmp/
 web/dist/

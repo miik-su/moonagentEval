@@ -1,6 +1,6 @@
 # MoonAgentEval：MoonBit AI Agent 评估框架
 
-本项目用 MoonBit 实现一条可复现的离线评估流程：JSONL 测试任务 → 独立适配器 → 多轮执行记录 → 断言和工具检查 → 指标 → 回归比较 → JSON / Markdown / JUnit 报告。
+本项目用 MoonBit 实现可复现的评估流程：JSONL 测试任务 → 离线/异步实时适配器 → 多轮记录 → 断言和工具检查 → 指标及独立评分 → 回归比较与报告。源码版本 0.2.0 已补齐本次计划的 P2 能力。
 
 它可以发现“最终答案正确，实际工具行为错误”的问题。例如要求查询北京天气时，Agent 虽然回答北京晴天，但调用了上海天气工具，仍然会被判失败。
 
@@ -29,10 +29,28 @@ moon run --target wasm examples/adapter
 
 CLI 返回 0 表示评估通过，1 表示评估/回归失败，2 表示调用、数据或文件错误。跳过的用例不会导致非零退出码，但仍计入成功率分母。文件参数只接受 `--root` 中的文件名；输出文件必须不存在。
 
+## P2 已完成
+
+- OpenAI 兼容 HTTPS 适配、实际耗时、可取消 I/O 和有界并发。
+- 独立主观裁判、版本化 MoonBit 评分插件、声明式规则和加权证据。
+- 多 Agent 成员归属、交接、最终答复成员和工具权限检查。
+- 注入、字面值泄漏、越权、重复调用及参数边界的合成场景与检查。
+- 延迟分位数、直方图、墙钟吞吐量和性能门限。
+- 带鉴权、大小限制、结果校验的远程 worker；固定分片和失败隔离。
+- MoonBit 编译的浏览器报告界面，本地导入、筛选、图表和轨迹查看。
+
+```sh
+moon run scripts/p2-smoke.mbtx
+moon run --target wasm cli -- team --root examples/p2 --spec team.json --events team-events.json
+moon run scripts/build-web.mbtx
+```
+
+P2 冒烟使用真实本地 HTTP 服务和 CLI，不调用付费模型。构建后可打开 `web/dist/index.html`。配置与 worker 示例见 [P2-USAGE.md](docs/P2-USAGE.md)。
+
 ## 验证与材料
 
 按照本次开发要求只运行必要的关键测试，不宣称全量测试通过。命令和实测结果见 [TESTING.md](TESTING.md)。完整输入格式见 [FORMAT.md](docs/FORMAT.md)，正常与故障演示见 [examples](examples/README.md)。
 
-[项目申报说明](docs/APPLICATION.md) 和 [演示脚本](docs/DEMO.md) 对照了本次计划的实际交付。P2 的真实模型服务、主观评分、分布式和 Web UI 尚未实现。超时强制取消由适配器负责，本框架检查其上报耗时；不提供不可信代码沙箱。Mooncakes 目前只完成发布准备。
+[项目申报说明](docs/APPLICATION.md) 和 [演示脚本](docs/DEMO.md) 对照了实际交付。异步层能取消协作式 I/O，但不是不可信代码沙箱；模型工具请求不会自动执行；worker 默认仅监听本机，跨机器需要 HTTPS 代理。主观分数不覆盖确定性失败。Mooncakes 目前只完成发布准备，未进行付费模型基准测试。
 
 本项目与 MoonHarness 的进程编排、MoonDevStack 的开发服务栈、LLM SDK 和 Agent 运行框架有明确边界，详见 [SCOPE.md](SCOPE.md) 和 [ARCHITECTURE.md](ARCHITECTURE.md)。

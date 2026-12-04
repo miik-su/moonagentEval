@@ -29,6 +29,10 @@ Trace events carry contiguous sequence numbers, nondecreasing relative time, inp
 
 Public reports redact payload string values and omit raw expectations and check messages. Applications may inspect detailed `CaseResult` values in memory. Baselines intentionally preserve raw definitions and observations to make comparisons exact, and must be stored privately. Baseline compatibility covers dataset identity/version, complete case definitions and limits; scorer code/version is the caller's responsibility.
 
-There is no embedded scheduler, model API client or process manager. Execution is serial and deterministic. Synchronous adapters must provide their own cancellation, acquisition and cleanup. The framework never interprets recorded tool names as executable commands.
+The portable core has no network client or process manager. `runtime/` adds measured async adapters and bounded case concurrency; collected observations are snapshotted and replayed through the same deterministic guards. A bounded HTTPS client implements Chat Completions. Independent judging retains subjective evidence without changing core statuses. Recorded tool names are never executed as commands.
+
+The coordinator assigns stable round-robin shards, sends only assigned source lines, validates response identity/completeness/terminal traces and replays passing rows locally. A bad worker yields retained execution-error rows. There are no automatic retries. Workers use a preconfigured executor; incoming data cannot select OS commands.
+
+`plugins.mbt`, `team.mbt`, `safety.mbt` and `performance.mbt` remain portable. `web/model` parses public projections; the browser executable compiles filtering, aggregation and rendering decisions to JavaScript. Small FFI bindings handle DOM/file APIs and insert untrusted strings with `textContent`.
 
 Design reference: [AgentEvals trajectory match modes](https://github.com/langchain-ai/agentevals#agent-trajectory-match), reviewed 2026-12-02. No upstream source code is incorporated. Local MoonHarness and MoonDevStack README descriptions were checked to keep process orchestration and development stacks out of this project.

@@ -6,4 +6,6 @@ P0: validated JSONL datasets, adapters, deterministic runner, assertions, tool m
 
 P1: multi-turn history, safety policies, resource limits, repeated runs, compatible baselines, custom scorers, JUnit and focused CI.
 
-P2 (future): live model adapters, subjective judges, distributed evaluation and a web UI.
+P2 (implemented in 0.2.0): async live models, independent judges, versioned scoring plugins, team trace evaluation, synthetic adversarial scenarios, performance gates, authenticated remote shards and a browser report explorer. See docs/P2-USAGE.md.
+
+Outside this delivery: streaming provider SDK coverage, executing model-requested tools, durable distributed queues, executable plugin loading, encoded-secret DLP, a multi-agent orchestration framework and an untrusted-code sandbox.

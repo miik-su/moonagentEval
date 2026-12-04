@@ -1,0 +1,2 @@
+{"id":"ping","input":"Reply with exactly the lowercase word pong and nothing else.","expected_output":"pong"}
+{"id":"repeat-ping","input":"Return exactly: pong","expected_output":"pong"}

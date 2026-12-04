@@ -1,5 +1,5 @@
 # Model usage
 
-No external model service is called by this version. The default CLI replays supplied observations, and the library accepts user-implemented adapters. External providers, SDKs, models and datasets have their own terms and are not relicensed by this project.
+Default replay and both smoke scripts need no external model service. Source 0.2.0 optionally calls configured HTTPS Chat Completions endpoints via live/model-worker/judge commands. Those explicit workflows transmit case data and can incur provider costs; keys are read only from named environment variables. No unrelated stored credential is discovered or automatically used. Provider/model/dataset terms remain separate.
 
-A future live adapter should record provider/model version, generation parameters and actual telemetry, enforce I/O deadlines, protect credentials and disclose nondeterminism. Real-model observations cannot replace deterministic checks of the evaluator. No real-model benchmark or provider compatibility claim is made by this release.
+The non-streaming transport records provider-reported model/token usage, measures duration and enforces HTTP deadlines/body bounds. Provider compatibility beyond the documented subset is not assumed. Judges carry rubric/model identities and remain subjective. Actual local HTTP contract servers validate integration; no paid-provider benchmark is claimed. See docs/LIVE.md and docs/P2-USAGE.md.

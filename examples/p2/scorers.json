@@ -1,1 +1,1 @@
-[{"name":"contains-beijing","version":"1","weight":1,"target":"output","rule":{"type":"contains","value":"北京"}}]
+[{"name":"exact-response","version":"1","weight":1,"target":"output","rule":{"type":"equals","value":"pong"}}]

@@ -1,12 +1,16 @@
-# Known limitations
+# Known limitations (0.2.0)
 
-- Serial deterministic evaluator; no parallel/distributed scheduling, live model SDK, subjective scoring, multi-agent evaluation, web UI or OS sandbox.
-- An adapter runs synchronously. A blocked/malicious adapter cannot be preempted by the library. Live I/O deadlines and resource cleanup belong to the adapter. The library enforces returned elapsed-time budgets and explicit timeout errors.
-- Tool whitelist checks validate observations after return; they cannot undo a tool action performed externally. Use an external sandbox/permission boundary when executing untrusted agents.
-- Input budgets apply to serialized JSON units; filesystem limits apply to bytes. These are different documented limits. Large programmatically constructed JSON or an adapter allocating memory is outside the evaluator's process-isolation guarantees.
-- Default reports redact string payload values and omit detailed check messages. Identifiers, JSON keys, custom category names, and numeric values remain visible. Do not use secrets as IDs/keys/categories. In-memory results and private baselines retain sensitive values.
-- Baselines are strict, unencrypted private artifacts. They have no cryptographic authenticity guarantee; load only trusted baselines. Dataset changes require a new baseline. Custom scorer implementation/version is not fingerprinted.
-- Assertion field paths navigate objects only. Multi-turn assertions inspect final output/state; tool checks aggregate all turns. No per-turn assertion DSL, model judge, recovery-rate or safety attack taxonomy is claimed.
-- Telemetry is adapter-supplied, unverified and optional. CLI fixture timings are synthetic. No real-model benchmark, full-suite run, fuzzing campaign or coverage percentage is claimed.
-- CLI outputs use exclusive creation; a failure can leave a partial new file. The root directory must be trusted against concurrent renames/symlink changes. Filesystem checks are not a hostile concurrent filesystem sandbox.
-- Mooncakes publication and tagged releases have not been performed. This repository contains publication-ready metadata and source, not a claim of registry availability.
+- The core remains synchronous. `runtime.run_async` limits concurrent cases and cancels cooperative I/O; CPU-bound or malicious code still needs process isolation. Observations are snapshotted and measured before the same core guards score them.
+- Chat transport implements non-streaming text-history Chat Completions. Function calls are requests, with null tool results and explicit metadata; no tool executor or multimodal/provider-wide SDK is supplied.
+- Model judges produce subjective rubric/model evidence. Prompt injection may still influence them; strict JSON is not a model-security guarantee. A judge threshold affects the CLI exit code independently, never converts a deterministic failure into a pass.
+- Plugins are explicit in-process MoonBit callbacks or declarative rules, without arbitrary executable loading or a remote plugin registry. Library evidence retains explanations; the CLI redacts their free-form reasons.
+- Team checks evaluate supplied participant events and handoffs. They neither orchestrate agents nor attest that recorded external actions actually occurred.
+- Safety checks catch literal canaries in decoded JSON values/keys, exact argument domains and semantic repeated calls. They do not detect every encoded/encrypted leak or enforce execution permissions. Four reproducible synthetic attack families are supplied; no attack coverage percentage is claimed.
+- Workers bind loopback with explicit bearer tokens and bounded bodies. Cross-machine use needs an HTTPS reverse proxy. Shards have no automatic retry, durable queue, failover or cross-run deduplication. Worker observations remain trusted input: local pass verification cannot attest to real-world actions.
+- Workers receive only assigned cases; raw observations return to the coordinator. Transport/baselines may contain sensitive values. Public reports redact payload strings, but IDs, keys, categories and numeric values remain visible. Use trusted workers and avoid secrets in those fields.
+- Baseline schema 1 stores strict definitions/limits but is unencrypted and unauthenticated. Scorer/judge policies and worker membership are separate versioned evidence, outside its fingerprint.
+- Multi-turn assertions inspect final output/state; tool checks aggregate turns. No per-turn assertion DSL or general Agent orchestration is included.
+- Performance latency uses completed observed cases; timeouts have no invented latency. Throughput needs a measured positive wall duration; clock-resolution zero leaves it absent. Replay fixture timings remain synthetic.
+- JSON budgets count serialized UTF-16 units; network/filesystem budgets count bytes. They are not process memory caps. Filesystem roots must be trusted against concurrent replacement. Exclusive output creation can leave a partial new file after a failed write.
+- The browser processes public reports locally and rejects private baselines. No hosted storage, account system or collaborative editing is supplied. No Site hosting was created for this repository task.
+- No paid-provider benchmark, full-suite run, fuzzing campaign or coverage percentage is claimed. Targeted tests use actual local HTTP servers. Mooncakes uploads and tagged binary releases remain unperformed.

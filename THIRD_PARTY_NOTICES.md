@@ -4,7 +4,7 @@ MoonAgentEval source, examples, fixtures and documentation are original work pro
 
 | Component | Use | License/source |
 |---|---|---|
-| MoonBit core | JSON, collections, UTF-8, env, buffer, async filesystem/process APIs | Apache-2.0, [moonbitlang/core](https://github.com/moonbitlang/core); distributed with toolchain |
+| MoonBit core | JSON, collections, UTF-8, env, buffer, async filesystem/process/HTTP/socket APIs | Apache-2.0, [moonbitlang/core](https://github.com/moonbitlang/core); distributed with toolchain |
 | MoonBit toolchain | Compilation, Wasm runtime and scripting | External build tool; see [official distribution](https://www.moonbitlang.com/download/) for applicable terms |
 | AgentEvals | Conceptual reference for trajectory match modes only | MIT upstream; [source](https://github.com/langchain-ai/agentevals) |
 | actions/checkout | CI source checkout | MIT, [source](https://github.com/actions/checkout) |
